@@ -1,0 +1,2 @@
+# WebSecurityScanner
+基于Python的Web安全配置检测工具
