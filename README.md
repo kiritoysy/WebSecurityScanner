@@ -27,6 +27,16 @@
 pip install -r requirements.txt
 ```
 
+## 测试
+
+18 个单元测试覆盖四个模块的判定逻辑，用假响应对象验证，不发真实请求。
+
+```bash
+python tests/test_scanner.py
+```
+
+端到端验证需要另起一个本地靶场，见 `tests/` 说明或自行搭建 DVWA 类环境。
+
 ## 使用
 
 ```bash
@@ -70,6 +80,8 @@ WebSecurityScanner/
 │   └── xss.py              # 反射型 XSS 检测
 ├── utils/
 │   └── report.py           # 报告生成与终端渲染
+├── tests/
+│   └── test_scanner.py     # 单元测试
 ├── reports/                # 扫描报告输出目录
 └── requirements.txt
 ```
