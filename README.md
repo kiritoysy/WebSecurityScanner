@@ -85,14 +85,3 @@ WebSecurityScanner/
 ├── reports/                # 扫描报告输出目录
 └── requirements.txt
 ```
-
-## 后续计划
-
-- 并发扫描多目标
-- 被动爬虫自动发现更多注入点
-- CORS 配置错误检测
-- HTML 格式报告
-
-## 作者
-
-余松耘 · 成都信息工程大学 信息安全
