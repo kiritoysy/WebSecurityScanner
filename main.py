@@ -92,8 +92,7 @@ def main(argv=None):
             return 1
 
     if not targets:
-        # 没传参数时（比如在 PyCharm 里直接点运行），改成交互式输入，
-        # 免得每次都要去配置脚本参数
+        # 没传参数时（比如在 PyCharm 里直接点运行），用交互式输入，
         try:
             raw = input("请输入目标 URL: ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -106,6 +105,7 @@ def main(argv=None):
         print()
 
     exit_code = 0
+
     for raw in targets:
         url = _normalize_url(raw)
         if not url:

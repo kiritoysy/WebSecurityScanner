@@ -1,13 +1,12 @@
 """反射型 XSS 检测模块。
 
-采用两阶段检测，先确认参数是否反射，再判断反射内容是否被转义。
-两阶段设计的目的不是提高准确率，而是让报告能给出有信息量的结论：
+两阶段检测，先确认参数是否反射，再判断反射内容是否被转义。
 区分「参数未反射」「反射但已编码」「反射但被过滤」三种情况。
 """
 
 import random
 import string
-from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse   # parse_qs解析成字典
 
 import requests
 
@@ -15,14 +14,13 @@ from scanner.base import make_finding
 
 MODULE = "xss"
 
-# 第二阶段用的探针。选 svg/onload 而不是 <script>，因为很多站点只在
-# <script> 上做过滤，用别的标签能更真实地反映过滤是否彻底。
+# 第二阶段用的探针。选 svg/onload 而不是 <script>，因为很多站点只在 <script> 上做过滤，用别的标签能更真实地反映过滤是否彻底。
 XSS_PROBE = "\"><svg/onload=alert(1)>"
 
 
 def _random_marker():
     """生成一个随机标记，避免和页面里原有内容撞车。"""
-    return "zqx" + "".join(random.choices(string.ascii_lowercase + string.digits, k=8))
+    return "ysy" + "".join(random.choices(string.ascii_lowercase + string.digits, k=8))
 
 
 def _inject(url, param, payload):
@@ -40,7 +38,9 @@ def detect(url, timeout=10, session=None):
     返回 findings 列表，没有发现问题时返回空列表。
     """
 
-    session = session or requests.Session()
+    if session is None:
+        session = requests.Session()
+
     params = list(parse_qs(urlparse(url).query).keys())
     if not params:
         return []
@@ -48,7 +48,7 @@ def detect(url, timeout=10, session=None):
     findings = []
 
     for param in params:
-        # ---------- 阶段一：判断该参数会不会反射到页面 ----------
+        # 阶段一：判断该参数会不会反射到页面
         marker = _random_marker()
         probe_url = _inject(url, param, marker)
         resp = session.get(probe_url, timeout=timeout)
@@ -57,7 +57,7 @@ def detect(url, timeout=10, session=None):
             # 参数不回显，注入什么都没用，跳过
             continue
 
-        # ---------- 阶段二：判断反射出来时有没有被转义 ----------
+        # 阶段二：判断反射出来时有没有被转义
         resp = session.get(_inject(url, param, XSS_PROBE), timeout=timeout)
         body = resp.text
 

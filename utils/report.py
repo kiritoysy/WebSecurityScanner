@@ -11,8 +11,7 @@ def calculate_risk(findings):
         return "INFO"
 
     highest = max(
-        SEVERITY_ORDER.get(item.get("severity", "INFO").upper(), 0)
-        for item in findings
+        SEVERITY_ORDER.get(item.get("severity", "INFO").upper(), 0) for item in findings
     )
     for level, score in SEVERITY_ORDER.items():
         if score == highest:
